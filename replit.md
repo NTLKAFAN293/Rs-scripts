@@ -132,13 +132,13 @@ npm run dev
 
 ## 🚀 معلومات النشر على Render
 
-📖 **اقرأ:** `DEPLOYMENT_RENDER.md` لتعليمات النشر المفصلة
+نشر سهل وسريع (بدون database):
 
-الخطوات الأساسية:
-1. أنشئ PostgreSQL database في Render
-2. أضف DATABASE_URL في Environment
-3. استخدم Build Command: `npm install && npm run build && npm run db:push`
-4. استخدم Run Command: `npm run start`
+1. Build Command: `npm install && npm run build`
+2. Run Command: `npm run start`
+3. Port: `5000`
+
+📖 **اقرأ:** `DEPLOYMENT_RENDER.md` لتفاصيل أكثر
 
 ## API الأساسية
 

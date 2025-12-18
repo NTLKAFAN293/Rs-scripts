@@ -16,9 +16,13 @@ declare module "express-session" {
 
 const PgSession = connectPgSimple(session);
 
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+// Initialize pool only if DATABASE_URL is provided
+let pool: any = null;
+if (process.env.DATABASE_URL) {
+  pool = new pg.Pool({
+    connectionString: process.env.DATABASE_URL,
+  });
+}
 
 function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!req.session.userId) {
@@ -45,23 +49,45 @@ export async function registerRoutes(
   // Register Object Storage routes for file uploads
   registerObjectStorageRoutes(app);
 
-  app.use(
-    session({
-      store: new PgSession({
-        pool,
-        tableName: "sessions",
-        createTableIfMissing: true,
-      }),
-      secret: process.env.SESSION_SECRET || "rscripts-secret-key-2024",
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        secure: process.env.NODE_ENV === "production",
-        httpOnly: true,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      },
-    })
-  );
+  // Only setup session and auth routes if database is available
+  if (pool) {
+    app.use(
+      session({
+        store: new PgSession({
+          pool,
+          tableName: "sessions",
+          createTableIfMissing: true,
+        }),
+        secret: process.env.SESSION_SECRET || "rscripts-secret-key-2024",
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+          secure: process.env.NODE_ENV === "production",
+          httpOnly: true,
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+        },
+      })
+    );
+  } else {
+    // Use memory session store if no database
+    const memoryStore = require("memorystore");
+    const MemoryStore = memoryStore(session);
+    
+    app.use(
+      session({
+        store: new MemoryStore({
+          checkPeriod: 86400000,
+        }),
+        secret: process.env.SESSION_SECRET || "rscripts-secret-key-2024",
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+          httpOnly: true,
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+        },
+      })
+    );
+  }
 
   app.post("/api/auth/register", async (req, res) => {
     try {
