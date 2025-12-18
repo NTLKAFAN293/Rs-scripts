@@ -46,10 +46,8 @@ export function Header({ onSearch, searchQuery = "" }: HeaderProps) {
         <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-                <span className="text-lg font-bold text-primary-foreground">R</span>
-              </div>
-              <span className="hidden text-xl font-bold text-gradient sm:block">آر سكريبتس</span>
+              <img src="/ns-logo.png" alt="NS Server" className="h-9 w-9 rounded-lg object-cover" />
+              <span className="hidden text-xl font-bold text-gradient sm:block">NS Server</span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex">
