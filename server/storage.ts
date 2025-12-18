@@ -176,20 +176,25 @@ export class DatabaseStorage implements IStorage {
       
       const adminUser = await db.select().from(users).where(eq(users.username, "admin")).limit(1);
       if (adminUser.length === 0) {
-        await db.insert(users).values({
-          id: randomUUID(),
-          username: "admin",
-          password: "admin",
-          role: "admin",
-          isVerified: true,
-          isPro: true,
-          isBanned: false,
-        });
+        try {
+          await db.insert(users).values({
+            id: randomUUID(),
+            username: "admin",
+            password: "admin",
+            role: "admin",
+            isVerified: true,
+            isPro: true,
+            isBanned: false,
+          });
+        } catch (e) {
+          // Admin user already exists, ignore
+        }
       }
       
       this.initialized = true;
     } catch (error) {
       console.error("Database initialization error:", error);
+      this.initialized = true; // Mark as initialized to avoid infinite loops
     }
   }
 
