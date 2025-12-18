@@ -6,6 +6,7 @@ import { insertScriptSchema, type ScriptFilters, type User } from "@shared/schem
 import { z } from "zod";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 declare module "express-session" {
   interface SessionData {
@@ -41,7 +42,9 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
+  // Register Object Storage routes for file uploads
+  registerObjectStorageRoutes(app);
+
   app.use(
     session({
       store: new PgSession({

@@ -121,28 +121,32 @@ npm run dev
 - ✅ إضافة نظام متابعة وتعليقات
 - ✅ إضافة دعم رفع صور مخصصة للسكريبتات
 
-## 🚀 معلومات النشر على Render (مهمة)
+## 💾 تخزين الملفات
 
-⚠️ **تنبيه هام:** عند نشر التطبيق على Render، سيحدث فشل في:
-- تسجيل الدخول وإنشاء الحسابات
-- ظهور عدد الزوار (سيظهر 81 بدل الرقم الحقيقي)
+✅ **App Storage من Replit** - تخزين احترافي للملفات المرفوعة:
+- صور السكريبتات
+- ملفات المستخدمين
+- جميع الملفات المرفوعة
 
-**السبب:** قاعدة البيانات لا تُهيأ تلقائياً
+يعمل تلقائياً - لا توجد إعدادات إضافية! 🎯
 
-**الحل:** 
-1. أعد متغير `DATABASE_URL` في Render
-2. استخدم Build Command:
-   ```bash
-   npm install && npm run build && npm run db:push
-   ```
-3. استخدم Run Command:
-   ```bash
-   npm run start
-   ```
+## 🚀 معلومات النشر على Render
 
-📖 **اقرأ:** `DEPLOYMENT_RENDER.md` لتعليمات كاملة عن النشر
+📖 **اقرأ:** `DEPLOYMENT_RENDER.md` لتعليمات النشر المفصلة
 
-## API الجديدة - نظام الإعجابات
+الخطوات الأساسية:
+1. أنشئ PostgreSQL database في Render
+2. أضف DATABASE_URL في Environment
+3. استخدم Build Command: `npm install && npm run build && npm run db:push`
+4. استخدم Run Command: `npm run start`
+
+## API الأساسية
+
+### نظام الإعجابات
 - `POST /api/scripts/:id/like` - إضافة إعجاب
 - `DELETE /api/scripts/:id/like` - إزالة إعجاب
 - `GET /api/scripts/:id/liked` - التحقق من إعجاب المستخدم
+
+### تحميل الملفات
+- `POST /api/uploads/request-url` - طلب رابط لتحميل ملف
+- `GET /objects/:path` - تحميل الملفات المحفوظة
