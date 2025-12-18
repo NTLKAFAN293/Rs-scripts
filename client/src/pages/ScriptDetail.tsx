@@ -75,6 +75,11 @@ export default function ScriptDetail() {
     enabled: !!script?.authorId && !!user,
   });
 
+  const { data: likeData, refetch: refetchLikeData } = useQuery<{ isLiked: boolean }>({
+    queryKey: [`/api/scripts/${scriptId}/liked`],
+    enabled: !!scriptId && !!user,
+  });
+
   const followMutation = useMutation({
     mutationFn: async () => {
       if (!script?.authorId) {
@@ -92,6 +97,26 @@ export default function ScriptDetail() {
         description: followingData?.isFollowing 
           ? `لم تعد تتابع @${script?.authorUsername}`
           : `أنت الآن تتابع @${script?.authorUsername}`,
+      });
+    },
+  });
+
+  const likeMutation = useMutation({
+    mutationFn: async () => {
+      if (!scriptId) {
+        throw new Error("Script ID not found");
+      }
+      if (likeData?.isLiked) {
+        return apiRequest("DELETE", `/api/scripts/${scriptId}/like`);
+      }
+      return apiRequest("POST", `/api/scripts/${scriptId}/like`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/scripts`, scriptId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/scripts/${scriptId}/liked`] });
+      refetchLikeData();
+      toast({
+        title: likeData?.isLiked ? "تم إزالة الإعجاب" : "تم إضافة الإعجاب",
       });
     },
   });
@@ -144,6 +169,14 @@ export default function ScriptDetail() {
       return;
     }
     followMutation.mutate();
+  };
+
+  const handleLike = () => {
+    if (!user) {
+      setLocation("/login");
+      return;
+    }
+    likeMutation.mutate();
   };
 
   const handleComment = (e: React.FormEvent) => {
@@ -275,10 +308,16 @@ export default function ScriptDetail() {
                     <Eye className="h-4 w-4" />
                     {formatViews(script.views)} مشاهدة
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Heart className="h-4 w-4" />
+                  <button
+                    onClick={handleLike}
+                    disabled={likeMutation.isPending}
+                    className="flex items-center gap-1 hover:text-red-500 transition-colors"
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${likeData?.isLiked ? "fill-red-500 text-red-500" : ""}`}
+                    />
                     {script.likes || 0} إعجاب
-                  </span>
+                  </button>
                   <span>{formatTimeAgo(script.createdAt)}</span>
                 </div>
               </div>
@@ -457,6 +496,15 @@ export default function ScriptDetail() {
               <Card className="p-6 bg-card border-card-border">
                 <h3 className="font-semibold mb-4">إجراءات</h3>
                 <div className="space-y-2">
+                  <Button
+                    className="w-full justify-start"
+                    onClick={handleLike}
+                    disabled={likeMutation.isPending}
+                    variant={likeData?.isLiked ? "default" : "outline"}
+                  >
+                    <Heart className={`ml-2 h-4 w-4 ${likeData?.isLiked ? "fill-current" : ""}`} />
+                    {likeData?.isLiked ? "إزالة الإعجاب" : "إضافة إعجاب"}
+                  </Button>
                   <Button variant="outline" className="w-full justify-start" onClick={handleCopyCode}>
                     <Copy className="ml-2 h-4 w-4" />
                     نسخ الكود

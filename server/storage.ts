@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Script, type InsertScript, type ScriptFilters, type PaginatedScripts, type SiteStats, type Comment, type Follow, users, scripts, comments, follows } from "@shared/schema";
+import { type User, type InsertUser, type Script, type InsertScript, type ScriptFilters, type PaginatedScripts, type SiteStats, type Comment, type Follow, type ScriptLike, users, scripts, comments, follows, scriptLikes } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, and, or, desc, asc, sql, count } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -26,6 +26,10 @@ export interface IStorage {
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
   getFollowersCount(userId: string): Promise<number>;
   getFollowingCount(userId: string): Promise<number>;
+  
+  likeScript(scriptId: string, userId: string): Promise<void>;
+  unlikeScript(scriptId: string, userId: string): Promise<void>;
+  isScriptLikedByUser(scriptId: string, userId: string): Promise<boolean>;
   
   getStats(): Promise<SiteStats>;
   getAllUsers(): Promise<User[]>;
@@ -404,6 +408,50 @@ export class DatabaseStorage implements IStorage {
     await this.ensureInitialized();
     const result = await db.select({ count: count() }).from(follows).where(eq(follows.followerId, userId));
     return Number(result[0]?.count || 0);
+  }
+
+  async likeScript(scriptId: string, userId: string): Promise<void> {
+    await this.ensureInitialized();
+    const existing = await db.select().from(scriptLikes)
+      .where(and(eq(scriptLikes.scriptId, scriptId), eq(scriptLikes.userId, userId)))
+      .limit(1);
+    
+    if (existing.length === 0) {
+      await db.insert(scriptLikes).values({
+        id: randomUUID(),
+        scriptId,
+        userId,
+      });
+      
+      await db.update(scripts).set({
+        likes: sql`${scripts.likes} + 1`
+      }).where(eq(scripts.id, scriptId));
+    }
+  }
+
+  async unlikeScript(scriptId: string, userId: string): Promise<void> {
+    await this.ensureInitialized();
+    const existing = await db.select().from(scriptLikes)
+      .where(and(eq(scriptLikes.scriptId, scriptId), eq(scriptLikes.userId, userId)))
+      .limit(1);
+    
+    if (existing.length > 0) {
+      await db.delete(scriptLikes).where(
+        and(eq(scriptLikes.scriptId, scriptId), eq(scriptLikes.userId, userId))
+      );
+      
+      await db.update(scripts).set({
+        likes: sql`${scripts.likes} - 1`
+      }).where(eq(scripts.id, scriptId));
+    }
+  }
+
+  async isScriptLikedByUser(scriptId: string, userId: string): Promise<boolean> {
+    await this.ensureInitialized();
+    const result = await db.select().from(scriptLikes)
+      .where(and(eq(scriptLikes.scriptId, scriptId), eq(scriptLikes.userId, userId)))
+      .limit(1);
+    return result.length > 0;
   }
 
   async getStats(): Promise<SiteStats> {

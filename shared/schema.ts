@@ -55,6 +55,13 @@ export const comments = pgTable("comments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const scriptLikes = pgTable("script_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  scriptId: varchar("script_id").references(() => scripts.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const sessions = pgTable("sessions", {
   sid: varchar("sid").primaryKey(),
   sess: text("sess").notNull(),
@@ -83,6 +90,7 @@ export type InsertScript = z.infer<typeof insertScriptSchema>;
 export type Script = typeof scripts.$inferSelect;
 export type Follow = typeof follows.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
+export type ScriptLike = typeof scriptLikes.$inferSelect;
 
 export interface ScriptFilters {
   search?: string;

@@ -299,6 +299,35 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/scripts/:id/like", requireAuth, async (req, res) => {
+    try {
+      await storage.likeScript(req.params.id, req.session.userId!);
+      const script = await storage.getScript(req.params.id);
+      res.json({ message: "تم إضافة الإعجاب", likes: script?.likes || 0 });
+    } catch (error) {
+      res.status(500).json({ error: "فشل في إضافة الإعجاب" });
+    }
+  });
+
+  app.delete("/api/scripts/:id/like", requireAuth, async (req, res) => {
+    try {
+      await storage.unlikeScript(req.params.id, req.session.userId!);
+      const script = await storage.getScript(req.params.id);
+      res.json({ message: "تم إزالة الإعجاب", likes: script?.likes || 0 });
+    } catch (error) {
+      res.status(500).json({ error: "فشل في إزالة الإعجاب" });
+    }
+  });
+
+  app.get("/api/scripts/:id/liked", requireAuth, async (req, res) => {
+    try {
+      const isLiked = await storage.isScriptLikedByUser(req.params.id, req.session.userId!);
+      res.json({ isLiked });
+    } catch (error) {
+      res.status(500).json({ error: "فشل في التحقق من الإعجاب" });
+    }
+  });
+
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
