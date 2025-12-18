@@ -46,28 +46,21 @@
    - **Key:** `DATABASE_URL`
    - **Value:** الرابط الكامل من الخطوة السابقة
 
-### 4️⃣ اختر طريقة النشر
+### 4️⃣ اختر Build Command الصحيح
 
-**الطريقة الأولى: Build Command (مع db:push)** ⭐
+⚠️ **تنبيه:** Render Shell ليس مجاني! لذلك **يجب** أن تشغّل `db:push` أثناء البناء
 
-في "Build Command"، استخدم:
+**الطريقة الوحيدة المجانية - Build Command:**
 ```bash
 npm install && npm run build && npm run db:push
 ```
 
-**الطريقة الثانية: Build بدون db:push** (إذا واجهت مشاكل)
+**هذا أمر واحد فقط، يشغّل:**
+1. `npm install` - تثبيت الـ packages
+2. `npm run build` - بناء التطبيق
+3. `npm run db:push` - إنشاء الجداول تلقائياً ✅
 
-في "Build Command"، استخدم:
-```bash
-npm install && npm run build
-```
-
-ثم **بعد النشر مباشرة:**
-- افتح Render Shell في الخدمة
-- شغّل:
-```bash
-npm run db:push
-```
+**لا توجد طرق أخرى مجانية!**
 
 ### 5️⃣ إعدادات النشر الأخرى
 
@@ -83,18 +76,20 @@ npm run start
 
 ---
 
-## ✅ قائمة التحقق قبل النشر
+## ✅ قائمة التحقق قبل النشر (مهمة جداً!)
 
 ```
 ☐ 1. أنشئت PostgreSQL database في Render
-☐ 2. انتظرت حتى تكون جاهزة تماماً
-☐ 3. نسخت connection string صحيح
-☐ 4. عيّنت DATABASE_URL في Environment
-☐ 5. عيّنت Build Command صحيح
+☐ 2. انتظرت حتى تكون جاهزة تماماً (1-2 دقيقة)
+☐ 3. نسخت connection string كاملاً وصحيح
+☐ 4. عيّنت DATABASE_URL في Environment (بالضبط!)
+☐ 5. عيّنت Build Command:
+      npm install && npm run build && npm run db:push
 ☐ 6. عيّنت Run Command: npm run start
+☐ 7. عيّنت Port: 5000
 ```
 
-**إذا نسيت خطوة → النشر سيفشل!**
+**⚠️ إذا نسيت أي خطوة → النشر سيفشل!**
 
 ---
 
@@ -145,23 +140,26 @@ NODE_ENV = production
 
 | المشكلة | السبب | الحل |
 |--------|------|------|
-| `DATABASE_URL, ensure the database is provisioned` | DATABASE_URL غير مُعيّن | أضف DATABASE_URL في Environment قبل النشر |
-| تسجيل الدخول لا يعمل | الجداول غير موجودة | شغّل `npm run db:push` في Render Shell |
-| عدد الزوار = 81 | البيانات افتراضية | الجداول تحتاج initialization |
+| `DATABASE_URL, ensure the database is provisioned` | DATABASE_URL غير مُعيّن أو خاطئ | تأكد من رابط الاتصال في Environment |
+| تسجيل الدخول لا يعمل | الجداول غير موجودة | تأكد من `npm run db:push` في Build Command |
+| عدد الزوار = 81 | البيانات افتراضية | نعم، هذا طبيعي! سيعود للقيمة الحقيقية بعد النشر |
 | `Cannot find module` | npm packages ناقصة | تأكد من `npm install` في Build Command |
+| Build يفشل في db:push | قاعدة البيانات غير جاهزة | انتظر 2-3 دقائق بعد إنشاء database وأعد النشر |
 
 ## 🔧 كيفية الإصلاح بعد الفشل
 
 إذا فشل النشر الأول:
 
-1. **افتح Render Shell** (في صفحة الخدمة)
-2. **شغّل:**
-   ```bash
-   npm run db:push
-   ```
-3. **جرّب السكريبتات الآن!**
+**الخيار الوحيد المجاني:**
 
-أو أعد النشر بعد التأكد من جميع الخطوات أعلاه.
+1. تأكد من أن `DATABASE_URL` صحيح في Environment
+2. غيّر Build Command إلى:
+   ```bash
+   npm install && npm run build && npm run db:push
+   ```
+3. أعد النشر (Deploy) مرة أخرى
+
+**ملاحظة:** Render Shell يتطلب خطة مدفوعة، لذلك يجب تشغيل `db:push` أثناء البناء فقط!
 
 ---
 
